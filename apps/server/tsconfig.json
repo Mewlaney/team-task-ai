@@ -4,7 +4,7 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "rootDir": "src",
-    "outDir": "dist",
+    "outDir": "src/dist",
     "types": ["node"]
   },
   "include": ["src"]
