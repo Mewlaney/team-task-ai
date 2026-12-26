@@ -1,4 +1,6 @@
 import express from "express"
+import { errorHandler } from "./middlewares/error.middleware.js"
+import authRouter from "./routes/auth.routes.js"
 
 
 const app = express()
@@ -15,8 +17,12 @@ app.get("/", async(req , res)=>{
 } )
 
 
+// **** app routes
+app.use("/api/v1/auth", authRouter)
 
 
+
+app.use(errorHandler)
 
 
 
