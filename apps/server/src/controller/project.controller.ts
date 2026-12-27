@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import { createProjectSchema } from "../validator/project.validator.js";
+import { createProjectSchema, updateProjectSchema } from "../validator/project.validator.js";
 import { ApiError } from "../utils/ApiError.js";
-import { createProjectService, getAllProjectsService } from "../services/project.service.js";
+import { createProjectService, getAllProjectsService, updateProjectService } from "../services/project.service.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
 
@@ -38,6 +38,27 @@ export const getAllProjectsController = async(req : Request<{teamId : string}> ,
         const projects = await getAllProjectsService({userId , teamId})
 
        res.status(200).json(new ApiResponse(projects , "project fetched successfully"))
+    
+
+}
+
+
+export const updateProjectController = async(req : Request<{projectId : string}> , res : Response)=>{
+    const input = updateProjectSchema.safeParse(req.body)
+    const userId = req.userId
+    const projectId = req.params.projectId
+   
+     if(!input.success) throw new ApiError(400, "Invalid input", input.error.issues)
+     if (!userId) throw new ApiError(401 , "User must login first")
+        
+        
+
+        const name= input.data?.name 
+        const description = input.data?.description
+    
+        const project = await updateProjectService({userId , projectId ,name , description })
+
+       res.status(200).json(new ApiResponse(project , "project updated successfully"))
     
 
 }

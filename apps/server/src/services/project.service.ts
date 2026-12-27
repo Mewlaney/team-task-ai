@@ -64,3 +64,33 @@ export const getAllProjectsService = async({userId , teamId}: {userId : string ,
     return projects
 
 }
+
+// PATCH  /projects/:projectId              owner
+
+export const updateProjectService = async({userId , projectId , name , description}: {userId : string , projectId : string , name?:string, description?:string})=>{
+
+    const project = await Project.findOne({_id : projectId}) 
+
+    if(!project) throw new ApiError(404, "project not found");
+
+    const isOwner = String(project.creatorId) === userId
+
+    if(!isOwner) throw new ApiError(403, "you cannot update this project");
+
+    project.name = name ? name : project.name
+    project.description = description ?  description: project.description
+
+    await project.save()
+
+    return project
+
+
+
+
+}
+
+
+
+// DELETE /projects/:projectId              owner
+
+
