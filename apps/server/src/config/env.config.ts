@@ -18,7 +18,9 @@ function required(name :string):string{
 
 const envConfig = {
     MONGO_URI: required("MONGO_URI"),
-    PORT: required("PORT")
+    PORT: required("PORT"), 
+    JWT_SECRET: required("JWT_SECRET"),
+    NODE_ENV: required("NODE_ENV")
 }
 
 export default envConfig;

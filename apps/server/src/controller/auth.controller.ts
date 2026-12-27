@@ -1,8 +1,9 @@
-import { signupService } from "../services/auth.service.js"
+import { signupService, loginService } from "../services/auth.service.js"
 import { ApiError } from "../utils/ApiError.js"
 import type { Request , Response } from "express"
-import { signupSchema } from "../validator/auth.validator.js"
+import { signupSchema, loginSchema } from "../validator/auth.validator.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
+import envConfig from "../config/env.config.js"
 
 export const signupController = async(req:Request , res:Response)=>{
 
@@ -24,4 +25,30 @@ export const signupController = async(req:Request , res:Response)=>{
 
 }
 
+export const loginController = async(req: Request , res: Response)=>{
 
+    const input = loginSchema.safeParse(req.body)
+
+    if(!input.success){
+        throw new ApiError(400 ,"Invalid input", input.error.issues)
+         
+    }
+     
+    const response = await loginService(input.data)
+
+      res.cookie("token" , response.token , {
+        httpOnly : true,
+        secure : envConfig.NODE_ENV === "production",
+        sameSite : "strict",
+        maxAge : 7 * 24 * 60 * 60 * 1000 // 7 days
+      })    
+    
+ 
+    const user = {
+        id : response.id,
+        name: response.name, 
+        email : response.email, 
+    }
+     res.status(201).json(new ApiResponse(user, "logged in success"));
+
+}

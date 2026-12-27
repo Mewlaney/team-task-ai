@@ -1,13 +1,27 @@
 import bcrypt from "bcryptjs";
-import type {SignupInput} from "../validator/auth.validator.js"
+import type {SignupInput , loginInput} from "../validator/auth.validator.js"
 import User from "../models/user.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import envConfig from "../config/env.config.js";
+import jwt from "jsonwebtoken"
 
-export const hashPassword = async(password : string)=>{
+ const hashPassword = async(password : string)=>{
         const hash = await bcrypt.hash(password , 10)
         return hash
         
 }
+
+ const checkPassword = async({hash , password} : {hash : string , password : string})=>{
+
+    const isMatch = bcrypt.compare(password , hash)
+    return isMatch
+
+ }
+
+ const createJwt = async(id :string)=>{
+  const token = await jwt.sign({id} , envConfig.JWT_SECRET , {expiresIn : "7d"})
+  return token
+ }
 
 
 
@@ -38,4 +52,33 @@ export const signupService = async(input :SignupInput )=>{
 
 
     
+}
+
+export const loginService = async({email , password} : loginInput )=>{
+
+    const user = await User.findOne({email}).select("+passwordHash");
+ 
+
+    if(!user){
+        throw new ApiError(404 , "User with this email don't exists")
+    }
+
+  
+
+    const isPassCorrect = await checkPassword({hash : user.passwordHash , password})
+
+    if(!isPassCorrect){
+        throw new ApiError(401 , "Invalid password dude !!")
+    }
+
+    const token = await createJwt(user.id)
+
+
+     return {
+        id : user.id,
+        name: user.name, 
+        email : user.email, 
+        token 
+    }
+
 }
