@@ -64,3 +64,14 @@ export const getMeController = async(req: Request , res: Response)=>{
     res.status(200).json(new ApiResponse(user, "User fetched successfully"));
 
 }
+
+export const logoutController = async(req: Request , res: Response)=>{
+    res.clearCookie("token", {
+        httpOnly: true,
+        secure: envConfig.NODE_ENV === "production",
+        sameSite: "strict",
+    });
+
+    res.status(200).json(new ApiResponse(null, "Logged out successfully"));
+}
+
