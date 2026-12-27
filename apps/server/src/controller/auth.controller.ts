@@ -1,9 +1,10 @@
-import { signupService, loginService } from "../services/auth.service.js"
+import { signupService, loginService, getUserService } from "../services/auth.service.js"
 import { ApiError } from "../utils/ApiError.js"
 import type { Request , Response } from "express"
 import { signupSchema, loginSchema } from "../validator/auth.validator.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 import envConfig from "../config/env.config.js"
+import e from "express"
 
 export const signupController = async(req:Request , res:Response)=>{
 
@@ -50,5 +51,16 @@ export const loginController = async(req: Request , res: Response)=>{
         email : response.email, 
     }
      res.status(201).json(new ApiResponse(user, "logged in success"));
+
+}
+
+export const getMeController = async(req: Request , res: Response)=>{
+    console.log(req.userId)
+    if(!req.userId){
+        throw new ApiError(401, "Unauthorized: No user ID found");
+    }
+    const user = await getUserService(req.userId)
+
+    res.status(200).json(new ApiResponse(user, "User fetched successfully"));
 
 }
