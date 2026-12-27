@@ -3,6 +3,7 @@ import { errorHandler } from "./middlewares/error.middleware.js"
 import authRouter from "./routes/auth.routes.js"
 import cookieParser from "cookie-parser"
 import teamRouter from "./routes/team.routes.js"
+import projectRouter from "./routes/project.route.js"
 
 
 const app = express()
@@ -22,6 +23,7 @@ app.get("/", async(req , res)=>{
 // **** app routes
 app.use("/api/v1/auth", authRouter)
 app.use("/api/v1/teams", teamRouter)
+app.use("/api/v1/projects" , projectRouter)
 
 
 app.use(errorHandler)

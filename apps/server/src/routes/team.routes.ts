@@ -6,7 +6,6 @@ const teamRouter = express.Router()
 
 teamRouter.post("/",checkUser, createTeamController)
 teamRouter.get("/",checkUser, getTeamsController)
-
 teamRouter.post("/:teamId/create-invite-link",checkUser ,createTeamInviteLinkController)
 
 teamRouter.get("/invites/:inviteCode",getTeamInviteLinkDataController)
