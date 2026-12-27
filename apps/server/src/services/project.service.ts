@@ -89,8 +89,24 @@ export const updateProjectService = async({userId , projectId , name , descripti
 
 }
 
-
-
 // DELETE /projects/:projectId              owner
+export const deleteProjectService = async({userId , projectId }: {userId : string , projectId : string})=>{
+
+
+ const project = await Project.findOne({ _id: projectId });
+
+  if (!project) throw new ApiError(404, "Project not found");
+
+  if (String(project.creatorId) !== userId) {
+    throw new ApiError(403, "You cannot delete this project");
+  }
+
+  await project.deleteOne();
+
+
+}
+
+
+
 
 
