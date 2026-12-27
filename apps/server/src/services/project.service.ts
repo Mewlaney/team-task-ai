@@ -46,3 +46,21 @@ export const createProjectService = async({name , description, creatorId , teamI
 
 
 }
+
+export const getAllProjectsService = async({userId , teamId}: {userId : string , teamId : string})=>{
+
+    const isMember = await Team.exists({ _id: teamId, teamMembers: userId });
+
+     if (!isMember) {
+    throw new ApiError(403, "You are not in this team");
+  }
+
+    const projects = await  Project.find({ teamId})
+   
+
+    if (!projects) {
+  throw new ApiError(404, "Project not found");
+}
+    return projects
+
+}
