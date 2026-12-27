@@ -33,3 +33,12 @@ export const createTeamService = async({teamName , userId} : {teamName : string 
 
 }
 
+
+export const getTeamsService = async({userId} : {userId : string})=>{
+
+    const team = await Team.findOne({teamMembers : userId})
+    return team
+
+}
+
+

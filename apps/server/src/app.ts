@@ -21,7 +21,7 @@ app.get("/", async(req , res)=>{
 
 // **** app routes
 app.use("/api/v1/auth", authRouter)
-app.use("/api/v1/team", teamRouter)
+app.use("/api/v1/teams", teamRouter)
 
 
 app.use(errorHandler)

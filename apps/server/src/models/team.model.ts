@@ -40,6 +40,7 @@ import mongoose from "mongoose";
     timestamps : true,
  })
 
+ teamSchema.index({teamMembers : 1})
 
 
  const Team = mongoose.model<Iteam>("Team" , teamSchema)
