@@ -88,3 +88,34 @@ export const getTeamInviteLinkDataService = async({inviteCode} : {inviteCode : s
 
 
 }
+
+export const joinTeamService = async({inviteCode , userId}: {inviteCode: string, userId: string})=>{
+
+    const user = await User.findOne({_id :  userId})
+
+    if(!user){
+        throw new ApiError(401 , "Unauthorized access")
+    }
+
+    const team = await Team.findOne({inviteCode: inviteCode})
+
+    if(!team){
+        throw new ApiError(404 , "Invalid team code ")
+    }
+
+    
+
+    const isInTeam = await Team.exists({ teamMembers: userId });
+
+    if (isInTeam) {
+    throw new ApiError(409, "You are already in a team");
+    }
+
+    team.teamMembers.push(new mongoose.Types.ObjectId(userId))
+    await team.save()
+
+    return { teamId: team.id, teamName: team.teamName };
+
+        
+
+}

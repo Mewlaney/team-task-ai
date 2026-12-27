@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { createTeamSchema } from "../validator/team.validator.js";
 import { ApiError } from "../utils/ApiError.js";
-import { createTeamInviteLinkService, createTeamService, getTeamInviteLinkDataService, getTeamsService } from "../services/team.service.js";
+import { createTeamInviteLinkService, createTeamService, getTeamInviteLinkDataService, getTeamsService, joinTeamService } from "../services/team.service.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
 
@@ -72,6 +72,26 @@ export const getTeamInviteLinkDataController = async(req : Request<{ inviteCode:
     
 
     res.status(200).json(new ApiResponse(team, "Team invite link data fetched successfully"));
+
+}
+
+
+
+export const joinTeamController = async(req : Request<{ inviteCode: string }> , res : Response)=>{
+
+    const userId = req.userId
+    const inviteCode = req.params.inviteCode
+
+    if(!userId){ 
+         const err =  new ApiError(401 , "Please Login or signup first ")
+         throw err
+    }
+
+    const team = await joinTeamService({inviteCode , userId})
+
+     res.status(200).json(new ApiResponse(team, "You successfully joined in the Team !! Bravo "));
+
+
 
 }
 
