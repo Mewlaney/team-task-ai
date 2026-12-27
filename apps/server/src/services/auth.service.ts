@@ -82,3 +82,18 @@ export const loginService = async({email , password} : loginInput )=>{
     }
 
 }
+
+
+export const getUserService = async(id : string)=>{
+
+    const user = await User.findById(id).select("-passwordHash")
+    if(!user){
+        throw new ApiError(404 , "User not found")
+    }
+
+    return {
+        id : user.id,
+        name: user.name, 
+        email : user.email
+    }
+}
