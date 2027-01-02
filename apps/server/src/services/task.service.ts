@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createTaskSchema } from "../validator/task.validator.js";
+import { createTaskSchema, getAllTasksSchema } from "../validator/task.validator.js";
 import Task from "../models/task.model.js";
 import Project from "../models/project.model.js";
 import Team from "../models/team.model.js";
@@ -38,5 +38,29 @@ export const createTaskService = async({projectId , userId , title , description
     })
 
     return task
+
+}
+
+type GetAllTasksParams = {
+    projectId : string
+    userId : string
+    filters : z.infer<typeof getAllTasksSchema>
+}
+
+// GET    /projects/:projectId/tasks        members
+export const getAllTasksService = async({projectId , userId , filters} : GetAllTasksParams)=>{
+
+    const project = await Project.findOne({_id : projectId})
+
+    if(!project) throw new ApiError(404 , "Project not found")
+
+    const isMember = await Team.exists({_id : project.teamId , teamMembers : userId})
+
+    if(!isMember) throw new ApiError(403 , "You are not in this team")
+
+    // newest tasks first
+    const tasks = await Task.find({...filters , projectId}).sort({createdAt : -1})
+
+    return tasks
 
 }

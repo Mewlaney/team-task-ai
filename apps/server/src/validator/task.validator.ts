@@ -9,4 +9,9 @@ export const createTaskSchema = z.object({
   dueDate: z.coerce.date().optional(),
 });
 
-
+// query filters for GET /projects/:projectId
+export const getAllTasksSchema = z.object({
+  status: z.enum(["todo", "in_progress", "done"]).optional(),
+  priority: z.enum(["low", "medium", "high"]).optional(),
+  assignedTo: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid user id").optional(),
+});
