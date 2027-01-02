@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createTaskSchema, getAllTasksSchema } from "../validator/task.validator.js";
+import { createTaskSchema, getAllTasksSchema, updateTaskSchema } from "../validator/task.validator.js";
 import Task from "../models/task.model.js";
 import Project from "../models/project.model.js";
 import Team from "../models/team.model.js";
@@ -62,5 +62,48 @@ export const getAllTasksService = async({projectId , userId , filters} : GetAllT
     const tasks = await Task.find({...filters , projectId}).sort({createdAt : -1})
 
     return tasks
+
+}
+
+type UpdateTaskParams = {
+    taskId : string
+    userId : string
+    updates : z.infer<typeof updateTaskSchema>
+}
+
+// PATCH  /tasks/:taskId                    task creator, assignee, team owner
+export const updateTaskService = async({taskId , userId , updates} : UpdateTaskParams)=>{
+
+    const task = await Task.findOne({_id : taskId})
+
+    if(!task) throw new ApiError(404 , "Task not found")
+
+    const project = await Project.findOne({_id : task.projectId})
+
+    if(!project) throw new ApiError(404 , "Project not found")
+
+    const team = await Team.findOne({_id : project.teamId , teamMembers : userId})
+
+    if(!team) throw new ApiError(403 , "You are not in this team")
+
+    const isTaskCreator = String(task.createdBy) === userId
+    const isAssignee = String(task.assignedTo) === userId
+    const isTeamOwner = String(team.creatorId) === userId
+
+    if(!isTaskCreator && !isAssignee && !isTeamOwner){
+        throw new ApiError(403 , "You cannot update this task")
+    }
+
+    // a task can only be assigned to someone in the same team
+    const {assignedTo} = updates
+    if(assignedTo && !team.teamMembers.some((memberId)=> String(memberId) === assignedTo)){
+        throw new ApiError(400 , "Assigned user is not in this team")
+    }
+
+    // updates only has the fields the user sent, so the others stay the same
+    task.set(updates)
+    await task.save()
+
+    return task
 
 }

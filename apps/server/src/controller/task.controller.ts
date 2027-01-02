@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
-import { createTaskSchema, getAllTasksSchema } from "../validator/task.validator.js";
+import { createTaskSchema, getAllTasksSchema, updateTaskSchema } from "../validator/task.validator.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { createTaskService, getAllTasksService } from "../services/task.service.js";
+import { createTaskService, getAllTasksService, updateTaskService } from "../services/task.service.js";
 
 // POST   /projects/:projectId/tasks        members
 export const createTaskController = async(req : Request<{projectId : string}> , res : Response)=>{
@@ -35,5 +35,22 @@ export const getAllTasksController = async(req : Request<{projectId : string}> ,
     const tasks = await getAllTasksService({projectId , userId , filters : input.data})
 
     res.status(200).json(new ApiResponse(tasks , "tasks fetched successfully"))
+
+}
+
+// PATCH  /tasks/:taskId                    task creator, assignee, team owner
+export const updateTaskController = async(req : Request<{taskId : string}> , res : Response)=>{
+
+    const input = updateTaskSchema.safeParse(req.body)
+    if(!input.success) throw new ApiError(400, "Invalid input", input.error.issues)
+
+    const userId = req.userId
+    const taskId = req.params.taskId
+
+    if (!userId) throw new ApiError(401 , "User must login first")
+
+    const task = await updateTaskService({taskId , userId , updates : input.data})
+
+    res.status(200).json(new ApiResponse(task , "task updated successfully"))
 
 }
