@@ -3,6 +3,7 @@ import Team from "../models/team.model.js"
 import User from "../models/user.model.js"
 import { ApiError } from "../utils/ApiError.js"
 import Project from "../models/project.model.js"
+import Task from "../models/task.model.js"
 
 
 
@@ -101,6 +102,8 @@ export const deleteProjectService = async({userId , projectId }: {userId : strin
     throw new ApiError(403, "You cannot delete this project");
   }
 
+  // delete the tasks of this project too
+  await Task.deleteMany({ projectId });
   await project.deleteOne();
 
 

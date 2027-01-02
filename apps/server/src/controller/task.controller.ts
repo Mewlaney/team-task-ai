@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { createTaskSchema, getAllTasksSchema, updateTaskSchema } from "../validator/task.validator.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { createTaskService, getAllTasksService, updateTaskService } from "../services/task.service.js";
+import { createTaskService, deleteTaskService, getAllTasksService, updateTaskService } from "../services/task.service.js";
 
 // POST   /projects/:projectId/tasks        members
 export const createTaskController = async(req : Request<{projectId : string}> , res : Response)=>{
@@ -52,5 +52,19 @@ export const updateTaskController = async(req : Request<{taskId : string}> , res
     const task = await updateTaskService({taskId , userId , updates : input.data})
 
     res.status(200).json(new ApiResponse(task , "task updated successfully"))
+
+}
+
+// DELETE /tasks/:taskId                    task creator, team owner
+export const deleteTaskController = async(req : Request<{taskId : string}> , res : Response)=>{
+
+    const userId = req.userId
+    const taskId = req.params.taskId
+
+    if (!userId) throw new ApiError(401 , "User must login first")
+
+    await deleteTaskService({taskId , userId})
+
+    res.status(200).json(new ApiResponse(null , "task deleted successfully"))
 
 }

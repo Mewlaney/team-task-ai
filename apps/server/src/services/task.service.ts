@@ -107,3 +107,29 @@ export const updateTaskService = async({taskId , userId , updates} : UpdateTaskP
     return task
 
 }
+
+// DELETE /tasks/:taskId                    task creator, team owner
+export const deleteTaskService = async({taskId , userId} : {taskId : string , userId : string})=>{
+
+    const task = await Task.findOne({_id : taskId})
+
+    if(!task) throw new ApiError(404 , "Task not found")
+
+    const project = await Project.findOne({_id : task.projectId})
+
+    if(!project) throw new ApiError(404 , "Project not found")
+
+    const team = await Team.findOne({_id : project.teamId , teamMembers : userId})
+
+    if(!team) throw new ApiError(403 , "You are not in this team")
+
+    const isTaskCreator = String(task.createdBy) === userId
+    const isTeamOwner = String(team.creatorId) === userId
+
+    if(!isTaskCreator && !isTeamOwner){
+        throw new ApiError(403 , "You cannot delete this task")
+    }
+
+    await task.deleteOne()
+
+}

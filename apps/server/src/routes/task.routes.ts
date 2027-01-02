@@ -1,6 +1,6 @@
 import express from "express";
 import checkUser from "../middlewares/auth.middleware.js";
-import { createTaskController, getAllTasksController, updateTaskController } from "../controller/task.controller.js";
+import { createTaskController, deleteTaskController, getAllTasksController, updateTaskController } from "../controller/task.controller.js";
 
 const taskRouter = express.Router();
 
@@ -9,6 +9,7 @@ const taskRouter = express.Router();
 taskRouter.post("/:projectId", checkUser , createTaskController)
 taskRouter.get("/:projectId", checkUser , getAllTasksController)
 taskRouter.patch("/:taskId", checkUser , updateTaskController)
+taskRouter.delete("/:taskId", checkUser , deleteTaskController)
 
 
 
